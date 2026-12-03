@@ -1,251 +1,292 @@
-# Daily LinkedIn Posts Pipeline
+# Social Media Automation — Daily LinkedIn Posts Pipeline
 
-> Complete automation system for generating, building, and scheduling LinkedIn content for Founders Wing: 16 posts per day (4 Reddit-based + 7 AI news + 5 report-driven performance posts) with carousel PDFs, infographic PNGs, and Slack delivery.
-
-> **Content positioning — the "Varun Mayya of LinkedIn."** As of 2026-06-14, every stream is governed by [`content-doctrine.md`](content-doctrine.md): we write for ambitious generalists who want to know where AI is going and how to get ahead, framed around AI's impact on work, income, skills, and the future. Technical tutorials, indie-hacker tactics, and tool how-tos are out (they underperform); future-of-work, opportunity, and accessible explainers are in. FounderWing stays the brand. The doctrine overrides older topic guidance in any skill file.
+Complete automation system for generating, designing, delivering, and scheduling LinkedIn content. It supports both **one-prompt single-post automation** (`auto_post.py`) and a **full 5-phase daily content pipeline** (16 posts/day across Reddit trends, AI news, and analytics-driven performance posts) complete with branded carousel PDFs, 1080×1080 infographic PNGs, Slack delivery, and automated LinkedIn scheduling.
 
 ---
 
-## Prerequisites
+## Table of Contents
 
-### Software
-- **Node.js** ≥ 18 (for Puppeteer scripts and carousel rendering)
-- **Python 3.10+** (for data fetching and LLM generation)
-- **agent-browser** CLI (for LinkedIn scheduling via browser automation)
-- **puppeteer-core** npm package (global or in `carousel-routine/`)
+- [Quick Overview: Two Ways to Use This Project](#quick-overview-two-ways-to-use-this-project)
+- [Prerequisites & Installation](#prerequisites--installation)
+- [Environment Configuration (`.env`)](#environment-configuration-env)
+- [Usage Guide](#usage-guide)
+  - [Option 1: One-Prompt Post Automation (`auto_post.py`)](#option-1-one-prompt-post-automation-auto_postpy)
+  - [Option 2: Alternative One-Command Automation (`prompt_to_post.py`)](#option-2-alternative-one-command-automation-prompt_to_postpy)
+  - [Option 3: Full 5-Phase Daily Pipeline](#option-3-full-5-phase-daily-pipeline)
+  - [Option 4: Interactive LinkedIn Login & Batch Scheduling](#option-4-interactive-linkedin-login--batch-scheduling)
+- [Folder Structure](#folder-structure)
+- [Complete File Reference](#complete-file-reference)
+- [Post Schedule & Deduplication Rules](#post-schedule--deduplication-rules)
+- [Sample Outputs](#sample-outputs)
+- [Troubleshooting](#troubleshooting)
 
-### API Keys (stored in `.env`)
-```
-OPENROUTER_API_KEY=...      # For LLM post generation
-ANTHROPIC_API_KEY=...       # Alternative LLM provider
-SLACK_BOT_TOKEN=...         # For Slack delivery
-SLACK_CHANNEL_ID=...        # Target Slack channel
-SCRAPINGDOG_API_KEY=...     # Optional: for X/Twitter research
-```
+---
 
-### NPM Dependencies
+## Quick Overview: Two Ways to Use This Project
+
+1. **Fast Single-Post Mode (`auto_post.py` / `prompt_to_post.py`)**
+   Give the script a single topic prompt. It checks `post_history.json` to avoid repeating hooks/topics, generates a LinkedIn post caption + a branded 1:1 editorial illustration via the Gemini API, saves them locally, and schedules the post directly on LinkedIn via Puppeteer.
+
+2. **Full Daily Pipeline Mode (16 posts/day)**
+   ```text
+   ┌──────────────────────────────────────────────────────────────┐
+   │ PHASE 1: DATA FETCHING                                       │
+   │  • Reddit trends (Apify / JSON fallback / RSS / Puppeteer)   │
+   │  • AI News feeds (RSS newsletters & blogs)                   │
+   ├──────────────────────────────────────────────────────────────┤
+   │ PHASE 2: CONTENT GENERATION (LLM + Content Doctrine)         │
+   │  • 4 Reddit-based posts (Carousel, Infographic, Collab, Poll)│
+   │  • 7 AI News posts (7 distinct archetypes)                   │
+   │  • 5 Performance posts (modeled on analytics report)         │
+   ├──────────────────────────────────────────────────────────────┤
+   │ PHASE 3: VISUAL ASSET CREATION                               │
+   │  • Branded 7-slide Carousel HTML → PNGs → PDF                │
+   │  • 1080×1080 Infographic HTML → PNG screenshot               │
+   ├──────────────────────────────────────────────────────────────┤
+   │ PHASE 4: SLACK DELIVERY                                      │
+   │  • Post texts, Carousel PDF, and Infographic PNG to Slack    │
+   ├──────────────────────────────────────────────────────────────┤
+   │ PHASE 5: LINKEDIN SCHEDULING                                 │
+   │  • Browser automation schedules posts across 3 days (4/day)  │
+   └──────────────────────────────────────────────────────────────┘
+   ```
+
+---
+
+## Prerequisites & Installation
+
+### Software Requirements
+- **Python 3.10+**
+- **Node.js ≥ 18** (for Puppeteer browser automation and HTML-to-PNG/PDF rendering)
+- **Google Chrome / Chromium** (used by Puppeteer for rendering and LinkedIn scheduling)
+- **agent-browser CLI** *(optional, used by `prompt_to_post.py` if scheduling via `agent-browser`)*
+
+### 1. Clone the Repository
 ```bash
-cd carousel-routine && npm install
+git clone https://github.com/Hrithik840/social-media-automation-user-needs.git
+cd social-media-automation-user-needs
 ```
 
----
-
-## Pipeline Overview (16 posts = 4 Reddit + 7 AI News + 5 Performance)
-
-```
-┌─────────────────────────────────────────────────────┐
-│  PHASE 1: DATA FETCHING                              │
-│  ├── Reddit: 6 subreddits via RSS/JSON/Apify         │
-│  ├── AI News: 9 sources (newsletters, blogs, PH)     │
-│  └── Infographic dataset: 1 fresh dataset via search  │
-├─────────────────────────────────────────────────────┤
-│  PHASE 2: CONTENT GENERATION (via LLM)               │
-│  ├── 4 Reddit posts: Collab Article, Poll, Carousel,  │
-│  │   Infographic                                      │
-│  ├── 7 AI News posts: 7 archetypes                    │
-│  └── 5 Performance posts: report-driven winners       │
-├─────────────────────────────────────────────────────┤
-│  PHASE 3: VISUAL ASSET CREATION                      │
-│  ├── Carousel: 7 slides → PNG → PDF                  │
-│  └── Infographic: HTML → PNG screenshot               │
-├─────────────────────────────────────────────────────┤
-│  PHASE 4: SLACK DELIVERY                             │
-│  ├── All 11 post texts to Slack                       │
-│  ├── Carousel PDF upload                              │
-│  └── Infographic PNG upload                           │
-├─────────────────────────────────────────────────────┤
-│  PHASE 5: LINKEDIN SCHEDULING                        │
-│  ├── Launch agent-browser with LinkedIn session       │
-│  ├── Run schedule_all_posts.cjs                       │
-│  └── 11 posts → 3 days × 4 posts/day                 │
-└─────────────────────────────────────────────────────┘
-```
-
----
-
-## File Reference
-
-### 🧠 Skill Instructions (the brain)
-| File | Purpose |
-|------|---------|
-| `content-doctrine.md` | **North star** — the "Varun Mayya of LinkedIn" positioning, broadened audience, topic filter, and DROP/AMPLIFY lists that govern every stream |
-| `daily-linkedin-posts/SKILL.md` | Master orchestration skill — the full pipeline steps |
-| `commands/linkedin-content.md` | Reddit post writing rules, output format, banned words |
-| `skills/linkedin-ai-news-engine/SKILL.md` | AI news engine — 7 archetype post generation |
-| `skills/linkedin-performance-engine/SKILL.md` | Performance engine — 5 posts modeled on @founderswing's own analytics |
-| `founderswing_linkedin_content_report.md` | Live LinkedIn analytics report — the performance engine reads this each run; drop in an updated report to refresh the winning patterns |
-| `skills/branded-carousel/SKILL.md` | Carousel design system, slide layouts, brand research |
-| `skills/branded-carousel/FORMATS.md` | 6 carousel format templates (Brand Story, Listicle, etc.) |
-| `skills/illustration-formats/SKILL.md` | 5 infographic formats (Ranked Bars, Donut, Timeline, etc.) |
-| `voice-profile.md` | Prithal's writing voice, tone, banned words |
-
-### 📡 Data Fetching Scripts
-| File | Purpose |
-|------|---------|
-| `fetch_reddit_apify.py` | Primary: Fetch Reddit via Apify API (paid, most reliable) |
-| `fetch_reddit_fallback.py` | Fallback: Fetch Reddit JSON endpoints directly |
-| `fetch_reddit_rss.py` | Last resort: Fetch Reddit RSS feeds (no engagement metrics) |
-| `fetch_reddit_puppeteer.cjs` | Browser-based Reddit fetch (bypasses rate limits) |
-| `fetch_ai_news_rss.py` | Fetch AI news from newsletter RSS feeds |
-
-### ✍️ Content Generation Scripts
-| File | Purpose |
-|------|---------|
-| `generate_posts_via_openrouter.py` | Generate 4 Reddit-based posts via OpenRouter/Claude API |
-| `generate_posts_via_anthropic.py` | Alternative: Generate posts via Anthropic API directly |
-| `generate_ai_news.py` | Generate 7 AI news posts |
-| `generate_ai_news_part2.py` | Continuation script for AI news generation |
-| `write_today_data.py` | Master script: combines all posts into daily output file |
-| `correct_posts.py` | Post-processing: fix formatting, remove banned words |
-
-### 🎨 Carousel Generation
-| File | Purpose |
-|------|---------|
-| `generate_branded_carousel.py` | Generate carousel slide content from LLM |
-| `generate_carousel_today.py` | Today's carousel generation with brand research |
-| `generate_carousel_run.py` | Carousel run orchestrator |
-| `build_carousel_today.cjs` | Build carousel HTML slides from content |
-| `build_carousel_core.cjs` | Core carousel HTML builder |
-| `carousel-routine/render.js` | Puppeteer: screenshot each slide to PNG |
-| `carousel-routine/render-pdf.js` | Puppeteer: render slides directly to PDF |
-| `carousel-routine/compile_pdf.js` | Combine slide PNGs into single PDF |
-| `carousel-routine/screenshot_all.js` | Screenshot all 7 slide HTML files |
-| `carousel-routine/brand-kit.html` | Founders Wing brand design system HTML |
-| `carousel-routine/package.json` | Node dependencies (puppeteer, pdf-lib) |
-
-### 📊 Infographic Generation
-| File | Purpose |
-|------|---------|
-| `generate_infographic_today.py` | Generate infographic HTML from dataset |
-| `linkedin-infographic-template.html` | Base HTML template for infographics |
-| `linkedin-infographic.html` | Latest generated infographic HTML |
-| `cap_infographic_today.cjs` | Screenshot infographic HTML → 1080×1080 PNG |
-| `cap_infographic.cjs` | Alternative screenshot script |
-
-### 📨 Slack Delivery
-| File | Purpose |
-|------|---------|
-| `send_to_slack.py` | Master Slack delivery: texts + PDF + PNG |
-| `send_slack_message.py` | Simple text message to Slack |
-| `check_slack_for_posts.py` | Check Slack for previously sent posts |
-
-### 📅 LinkedIn Scheduling
-| File | Purpose |
-|------|---------|
-| `schedule_all_posts.cjs` | Schedule ALL 11 posts (4/day × 3 days) |
-| `schedule_four_posts.cjs` | Schedule 4 Reddit-based posts only |
-| `schedule_other_posts.cjs` | Schedule remaining AI news posts |
-| `delete_all_scheduled.cjs` | Delete all scheduled posts |
-| `edit_scheduled_posts.cjs` | Edit existing scheduled posts |
-| `verify_scheduled_posts.cjs` | Verify scheduled posts are correct |
-| `get_scheduled_contents.cjs` | Extract content from scheduled posts |
-
-### 📋 State & Log Files
-| File | Purpose |
-|------|---------|
-| `carousel-hook-log.json` | History of carousel hook styles (for rotation) |
-| `infographic-run-log.json` | History of infographic topics (for deduplication) |
-| `performance-run-log.json` | History of performance-engine subjects (contrarian belief, poll, etc.) so they don't repeat day to day |
-| `scheduled_history.json` | History of scheduled posts |
-| `reddit_data.json` | Latest fetched Reddit data |
-| `ai_news_data.json` | Latest fetched AI news data |
-
----
-
-## How to Run (Step by Step)
-
-### Phase 1: Fetch Data
+### 2. Install Node.js Dependencies
+Install dependencies in both the root directory and `carousel-routine/`:
 ```bash
-# Try Apify first (most reliable, requires API key)
-python3 fetch_reddit_apify.py
-
-# If Apify fails, try JSON endpoints
-python3 fetch_reddit_fallback.py
-
-# If JSON blocked (403/429), fall back to RSS
-python3 fetch_reddit_rss.py
+npm install
+cd carousel-routine
+npm install
+cd ..
 ```
 
-### Phase 2: Generate Content
-The content generation is handled by the AI agent (Antigravity/Claude) following the skill instructions in:
-- `commands/linkedin-content.md` → 4 Reddit posts
-- `skills/linkedin-ai-news-engine/SKILL.md` → 7 AI news posts
+---
 
-The agent reads `reddit_data.json`, selects topics, and writes all 11 posts following the voice profile and writing rules.
+## Environment Configuration (`.env`)
 
-Output: `linkedin_posts_YYYYMMDD.txt`
+Copy `.env.example` to `.env` and fill in the API keys you need (`.env` is gitignored so your secrets stay local):
 
-### Phase 3: Build Visual Assets
-
-**Carousel:**
 ```bash
-# 1. Agent generates slide HTML files in carousel-routine/temp/
-# 2. Screenshot slides to PNG
-cd carousel-routine && node screenshot_all.js
-# 3. Compile PNGs to PDF
+cp .env.example .env
+```
+
+| Variable | Required For | Description |
+|----------|--------------|-------------|
+| `GEMINI_API_KEY` | `auto_post.py`, `prompt_to_post.py`, `generate_all_content_gemini.py`, `aigen_image.py` | Google Gemini API key for post text and image generation |
+| `OPENROUTER_API_KEY` | `generate_posts_via_openrouter.py` | OpenRouter API key for LLM post generation |
+| `ANTHROPIC_TOKEN` | `generate_posts_via_anthropic.py` | Anthropic API token (alternative LLM provider) |
+| `APIFY_API_KEY` | `fetch_reddit_apify.py` | Apify key for reliable Reddit scraping |
+| `SCRAPINGDOG_API_KEY` | Optional research scripts | ScrapingDog API key |
+| `SLACK_BOT_TOKEN` | `send_to_slack.py`, `slack_deliver.py`, `send_slack_message.py` | Slack Bot token for delivering posts & assets |
+
+---
+
+## Usage Guide
+
+### Option 1: One-Prompt Post Automation (`auto_post.py`)
+
+`auto_post.py` generates a unique caption and branded square image from one prompt, checks `post_history.json` to avoid duplicate topics, and schedules it on LinkedIn via `schedule_single_post.cjs`.
+
+```bash
+# Generate + schedule with default next slot
+python auto_post.py "AI agents are replacing entire marketing teams"
+
+# Generate + schedule for a specific date and time
+python auto_post.py "AI agents replacing marketing" --date "07/22/2026" --time "9:00 AM"
+
+# Generate caption and image only (skip LinkedIn scheduling)
+python auto_post.py "AI agents replacing marketing" --generate-only
+```
+
+### Option 2: Alternative One-Command Automation (`prompt_to_post.py`)
+
+`prompt_to_post.py` uses Gemini for image + caption generation and can schedule or publish using `agent-browser` (requires a saved `linkedin_bot` session):
+
+```bash
+python prompt_to_post.py "Your topic or prompt here"
+python prompt_to_post.py "Your topic" --schedule "2026-07-21 09:00"
+python prompt_to_post.py "Your topic" --post-now
+```
+
+### Option 3: Full 5-Phase Daily Pipeline
+
+#### Phase 1 — Fetch Data
+Run the Reddit fetcher (start with Apify, or use the free fallbacks if you don't have an Apify key) and the AI news RSS fetcher:
+```bash
+# Primary Reddit fetch (requires APIFY_API_KEY)
+python fetch_reddit_apify.py
+
+# Free fallbacks if Apify is unavailable or rate-limited
+python fetch_reddit_fallback.py
+python fetch_reddit_rss.py
+
+# Fetch AI news from RSS sources
+python fetch_ai_news_rss.py
+```
+Outputs are saved to `reddit_data.json` and `ai_news_data.json`.
+
+#### Phase 2 — Generate Content
+Generate posts using your preferred LLM provider:
+```bash
+python generate_posts_via_openrouter.py
+# or
+python generate_posts_via_anthropic.py
+# or
+python generate_all_content_gemini.py
+```
+Combine, format, and clean banned words:
+```bash
+python write_today_data.py
+python correct_posts.py
+```
+
+#### Phase 3 — Build Visual Assets
+**Carousel (7 slides → PNG → PDF):**
+```bash
+python generate_carousel_today.py
+node build_carousel_today.cjs
+cd carousel-routine
+node screenshot_all.js
 node compile_pdf.js
+cd ..
 ```
 
-**Infographic:**
+**Infographic (HTML → 1080×1080 PNG):**
 ```bash
-# 1. Agent generates linkedin-infographic.html
-# 2. Screenshot to 1080×1080 PNG
+python generate_infographic_today.py
 node cap_infographic_today.cjs
 ```
 
-### Phase 4: Send to Slack
+#### Phase 4 — Deliver to Slack
 ```bash
-python3 send_to_slack.py
+python send_to_slack.py
 ```
 
-### Phase 5: Schedule on LinkedIn
+#### Phase 5 — Schedule on LinkedIn
 ```bash
-# 1. Launch browser with LinkedIn session
-agent-browser --session-name linkedin_bot open https://www.linkedin.com/feed/
-
-# 2. Run the scheduling script (schedules all 11 posts)
 node schedule_all_posts.cjs
 ```
 
----
+### Option 4: Interactive LinkedIn Login & Batch Scheduling
 
-## Post Schedule (4 posts/day × 3 days)
+If you don't have an active LinkedIn browser session yet, use `run_pipeline_interactive.js`. It opens a visible Chromium window to LinkedIn's login page, waits until you sign in and reach the feed, and then automatically runs `schedule_all_posts.cjs`:
 
-| Day | Time (IST) | Post Type | Content Source |
-|-----|-----------|-----------|---------------|
-| Day 1 | 9:00 AM | 🎠 Carousel (PDF) | Reddit |
-| Day 1 | 12:00 PM | 📊 Infographic (PNG) | Reddit + Data |
-| Day 1 | 3:00 PM | 📝 Collaborative Article | Reddit |
-| Day 1 | 6:00 PM | 📊 Poll | Reddit |
-| Day 2 | 9:00 AM | ✍️ Tool Spotlight | AI News |
-| Day 2 | 12:00 PM | ✍️ Weekly Roundup | AI News |
-| Day 2 | 3:00 PM | ✍️ Plain English Breakdown | AI News |
-| Day 2 | 6:00 PM | ✍️ Unfair Advantage | AI News |
-| Day 3 | 9:00 AM | ✍️ Career/Income Angle | AI News |
-| Day 3 | 12:00 PM | ✍️ Hot Take | AI News |
-| Day 3 | 3:00 PM | ✍️ Steal This | AI News |
-
-> **Note:** The 5 report-driven performance posts (STEP 7) are **delivered to Slack for review/manual posting but are not yet wired into the LinkedIn auto-scheduler.** Scheduling them automatically is a separate task. See the cadence caveat below.
-
-### ⚠️ Cadence caveat (from the analytics report)
-
-The `founderswing_linkedin_content_report.md` is explicit that the account's current ~25-35 posts/week is **suppressing reach** and recommends **≤7 posts/week**. This pipeline produces 16 posts/day, which runs against that finding. The performance posts were added per an explicit "add on top" decision; the volume-reduction recommendation is intentionally **deferred, not resolved.** Revisit whether to cut overall cadence before scaling output further.
+```bash
+node run_pipeline_interactive.js
+```
 
 ---
 
-## Deduplication Rules
+## Folder Structure
 
-- **Carousel hooks**: Read `carousel-hook-log.json` before picking a style. Last used style is banned. Any style with 3+ uses in last 7 entries is also banned.
-- **Infographic topics**: Read `infographic-run-log.json`. Never repeat a topic from the last 30 days.
-- **Post topics**: No two posts in the same batch can cover the same Reddit thread or story.
-- **Performance posts**: Read `performance-run-log.json` before writing. The contrarian belief and poll topic from the last 14 runs are banned. All 5 performance subjects must be distinct from each other and from the day's other 11 posts (16 unique subjects total).
+| Folder | Contents |
+|--------|----------|
+| `daily-linkedin-posts/` | Master orchestration skill (`SKILL.md`) describing the end-to-end daily workflow |
+| `commands/` | Prompt/command rules (`linkedin-content.md`) for Reddit post structure and banned words |
+| `skills/` | Modular AI instructions: `branded-carousel/`, `illustration-formats/`, `linkedin-ai-news-engine/`, `linkedin-performance-engine/` |
+| `carousel-routine/` | Node/Puppeteer rendering workspace (`brand-kit.html`, `render.js`, `render-pdf.js`, `compile_pdf.js`, `screenshot_all.js`) |
+| `sample-outputs/` | Example completed run (text posts, carousel HTML/PDF, and infographic PNG) |
+| `slack_downloads/` | Downloaded/archived visual assets and scheduling verification screenshots |
+
+---
+
+## Complete File Reference
+
+### Strategy & Skill Instructions
+- `content-doctrine.md` — Core positioning, audience framing, and topic filter governing all content streams.
+- `founderswing_linkedin_content_report.md` — LinkedIn analytics report used by the performance engine to model high-performing post patterns.
+- `daily-linkedin-posts/SKILL.md` — Master pipeline specification.
+- `commands/linkedin-content.md` — Writing rules, formatting, and banned-word guardrails.
+- `skills/linkedin-ai-news-engine/SKILL.md` — 7-archetype AI news generation rules.
+- `skills/linkedin-performance-engine/SKILL.md` — Analytics-driven post generation rules.
+- `skills/branded-carousel/SKILL.md` & `FORMATS.md` — Carousel design system and 6 slide templates.
+- `skills/illustration-formats/SKILL.md` — 5 infographic layout formats.
+
+### Data Fetching
+- `fetch_reddit_apify.py` — Primary Reddit scraper via Apify.
+- `fetch_reddit_fallback.py` — Direct Reddit JSON fallback.
+- `fetch_reddit_rss.py` & `parse_downloaded_rss.py` — RSS-based fallback.
+- `fetch_reddit_puppeteer.cjs` / `.js` / `_core.cjs` — Browser-based Reddit scraper.
+- `fetch_ai_news_rss.py` — AI newsletter & blog RSS fetcher.
+
+### Content Generation & Post-Processing
+- `auto_post.py` — Single-prompt post + image generator with `post_history.json` deduplication.
+- `prompt_to_post.py` — Single-prompt post + image generator using `agent-browser`.
+- `generate_posts_via_openrouter.py` / `generate_posts_via_anthropic.py` / `generate_all_content_gemini.py` — Batch post generators.
+- `generate_ai_news.py` & `generate_ai_news_part2.py` — AI news post generators.
+- `write_today_data.py` — Aggregates generated posts into daily output files.
+- `correct_posts.py` — Cleans formatting and strips banned words.
+
+### Visual Assets (Carousels & Infographics)
+- `generate_branded_carousel.py`, `generate_carousel_today.py`, `generate_carousel_run.py`, `generate_brief_carousel.py`, `generate_fable_carousel.py` — Carousel copy/slide generators.
+- `build_carousel_today.cjs`, `build_carousel_core.cjs`, `build_brief_carousel.cjs`, `build_fable_carousel.cjs` — HTML slide builders.
+- `carousel-routine/render.js`, `render-pdf.js`, `compile_pdf.js`, `screenshot_all.js` — Puppeteer screenshot & PDF compilers.
+- `generate_infographic_today.py`, `linkedin-infographic-template.html`, `cap_infographic_today.cjs` — Infographic HTML generator and 1080×1080 PNG renderer.
+- `aigen_image.py` — Standalone AI image generator.
+
+### Slack Delivery
+- `send_to_slack.py` / `slack_deliver.py` — Uploads post texts, carousel PDFs, and infographic PNGs to Slack.
+- `send_slack_message.py` — Sends plain text notifications to Slack.
+- `check_slack_for_posts.py` — Checks Slack for previously delivered posts.
+
+### LinkedIn Scheduling & Management
+- `run_pipeline_interactive.js` — Opens Chromium for manual LinkedIn login, then triggers `schedule_all_posts.cjs`.
+- `schedule_all_posts.cjs` — Schedules the full batch of posts on LinkedIn.
+- `schedule_four_posts.cjs` / `schedule_other_posts.cjs` / `schedule_single_post.cjs` — Partial or single-post schedulers.
+- `verify_scheduled_posts.cjs` & `get_scheduled_contents.cjs` — Inspect and verify scheduled posts.
+- `edit_scheduled_posts.cjs` & `delete_all_scheduled.cjs` — Edit or clear scheduled LinkedIn posts.
+
+### State & Deduplication Logs
+- `post_history.json` — Tracks topics and hooks used by `auto_post.py`.
+- `carousel-hook-log.json` — Tracks carousel hook styles for rotation.
+- `infographic-run-log.json` — Tracks infographic topics to prevent 30-day repeats.
+- `performance-run-log.json` — Tracks performance post subjects across runs.
+- `reddit_data.json` & `ai_news_data.json` — Latest fetched source data.
+
+---
+
+## Post Schedule & Deduplication Rules
+
+Default batch cadence distributes 11 scheduled posts across 3 days (4 posts/day at 9:00 AM, 12:00 PM, 3:00 PM, and 6:00 PM IST):
+
+| Day | Time (IST) | Format | Source |
+|-----|------------|--------|--------|
+| Day 1 | 9:00 AM | Carousel (PDF) | Reddit |
+| Day 1 | 12:00 PM | Infographic (PNG) | Reddit + Data |
+| Day 1 | 3:00 PM | Collaborative Article | Reddit |
+| Day 1 | 6:00 PM | Poll | Reddit |
+| Day 2 | 9:00 AM – 6:00 PM | 4 AI News Archetypes | AI News |
+| Day 3 | 9:00 AM – 3:00 PM | 3 AI News Archetypes | AI News |
+
+> **Note:** The 5 performance posts are delivered to Slack for manual review/posting rather than auto-scheduled.
 
 ---
 
 ## Sample Outputs
 
-The `sample-outputs/` folder contains a complete set from the June 12, 2026 run:
-- `linkedin_posts_20260612.txt` — All 11 posts in text format
-- `linkedin_posts_20260612.html` — Carousel HTML slides
-- `linkedin_posts_20260612.pdf` — Compiled carousel PDF
-- `linkedin-infographic-20260612.png` — Infographic PNG
+Check the `sample-outputs/` directory to see an example of the generated text posts, carousel HTML, compiled carousel PDF, and infographic PNG.
+
+---
+
+## Troubleshooting
+
+- **Missing API keys:** Ensure `.env` exists in the project root and contains the key required by the script you are running (for example, `GEMINI_API_KEY` for `auto_post.py`).
+- **Puppeteer / Chrome errors:** Run `npm install` in both the root folder and `carousel-routine/`, and make sure Google Chrome / Chromium is installed.
+- **LinkedIn login / session expired:** Run `node run_pipeline_interactive.js` to sign in interactively in a visible browser window before scheduling.
+- **Reddit rate limits (403/429):** Fall back from `fetch_reddit_apify.py` to `fetch_reddit_fallback.py` or `fetch_reddit_rss.py`.
