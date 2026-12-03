@@ -1,4 +1,4 @@
-# Social Media Automation — Daily LinkedIn Posts Pipeline
+# Social Media Automation Post
 
 Complete automation system for generating, designing, delivering, and scheduling LinkedIn content. It supports both **one-prompt single-post automation** (`auto_post.py`) and a **full 5-phase daily content pipeline** (16 posts/day across Reddit trends, AI news, and analytics-driven performance posts) complete with branded carousel PDFs, 1080×1080 infographic PNGs, Slack delivery, and automated LinkedIn scheduling.
 
@@ -63,8 +63,8 @@ Complete automation system for generating, designing, delivering, and scheduling
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/Hrithik840/social-media-automation-user-needs.git
-cd social-media-automation-user-needs
+git clone https://github.com/Hrithik840/social-media-automation-post.git
+cd social-media-automation-post
 ```
 
 ### 2. Install Node.js Dependencies
