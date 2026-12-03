@@ -1,0 +1,94 @@
+━━━ COLLABORATIVE ARTICLE ━━━
+
+The students who scored 50% lower had the same textbooks, same professors, same curriculum.
+
+The only thing that changed was the room.
+
+An Ivy League professor ran an experiment this semester. All year, students submitted assignments remotely. Grades were solid across the board. Then the final exam moved in-person, handwritten, no devices allowed.
+
+Scores dropped by half.
+
+Not a small dip. A 50% collapse in demonstrated knowledge when AI tools were removed from the equation.
+
+This is the part nobody wants to say out loud. A generation of professionals is entering the workforce right now with credentials that were partially earned by machines. The degree says one thing. The actual skill set says something else entirely.
+
+The problem runs deeper than cheating. People who lean on AI for every draft, every analysis, every decision are building a dependency that looks like competence from the outside. Managers see polished output and assume the person behind it can replicate that quality independently. That assumption is about to get very expensive.
+
+The professionals who will hold their value in the next 3-5 years are the ones who use AI to accelerate work they already understand, not to replace understanding itself. That means deliberately practising the hard parts without assistance. Writing first drafts by hand. Solving problems on paper before asking a model to optimise.
+
+Someone who can produce strong work with AI AND without it becomes extremely hard to replace. Someone who can only produce strong work with AI becomes extremely easy to replace the moment everyone else has the same tools.
+
+The gap between "AI-assisted competence" and "actual competence" is going to be the most expensive hiring mistake of the next decade.
+
+What skill would expose you most if AI tools disappeared from your workflow tomorrow?
+
+♻️ Repost if this made you think twice
+
+━━━ POLL ━━━
+
+A wave of executives just got their first real AI bills and the numbers are not what anyone expected.
+
+Companies that rushed to replace headcount with AI are now staring at infrastructure costs, API fees, and integration expenses that rival the salary lines they were trying to cut. The math that looked obvious on a slide deck is falling apart in the P&L.
+
+Which cost surprises companies most when they try to replace workers with AI?
+
+☐ Compute and API fees that scale faster than headcount ever did
+☐ Integration and maintenance costs nobody budgeted for
+☐ Lost institutional knowledge that no model can replicate
+☐ The hidden cost of fixing AI mistakes before they reach customers
+
+Drop your reasoning in the comments, especially if you have seen this play out firsthand
+
+━━━ CAROUSEL ━━━
+
+Hook style used: Bold Claim
+
+Slide 1:
+10,000 humanoid workers ship this year
+
+Slide 2:
+1X just unveiled its NEO humanoid robot with fully dexterous hands capable of handling real-world objects. The company confirmed manufacturing capacity for 10,000 units per year, starting now.
+
+Slide 3:
+These are not demo-stage prototypes. NEO walks, grasps, and navigates unpredictable environments at a price point designed for commercial deployment. The gap between "lab curiosity" and "factory floor reality" just closed.
+
+Slide 4:
+The first wave of jobs affected will not be office roles. Warehouse picking, retail stocking, light assembly, janitorial work, these are the positions where humanoid robots reach cost parity fastest. An Indonesian company already deployed a Unitree G1 in an actual office this month.
+
+Slide 5:
+Every previous automation wave replaced specific tasks. Humanoid robots replace the entire physical presence of a worker. That is a fundamentally different economic equation, and the industries that depend on low-cost manual labour are about to feel it first.
+
+Slide 6:
+The companies paying attention right now are not asking "will robots replace workers." They are asking "which roles become robot-compatible first" and restructuring before the price curve makes the decision for them.
+
+Slide 7:
+Follow @founderswing for more posts on AI, work, and what comes next.
+
+Caption:
+10,000 humanoid robots shipping this year. Not prototypes. Not demos. Commercial units with human-like hands, built for real work environments. Which industry feels this first?
+
+♻️ Repost to spread the word
+
+━━━ INFOGRAPHIC ━━━
+
+Topic: The AI adoption-to-impact gap
+Format: RANKED_BARS
+Data source: McKinsey "The State of AI in 2025" Global Survey
+
+Data points (descending funnel):
+1. 88% — Organizations regularly using AI
+2. 76% — Employees using AI at work
+3. 64% — Say AI enables their innovation
+4. 62% — Experimenting with AI agents
+5. 39% — Report any EBIT impact from AI
+6. 34% — Have begun scaling AI enterprise-wide
+7. 23% — Actively scaling agentic AI
+8. 6% — Qualify as AI "high performers" (5%+ EBIT)
+
+Caption:
+88% of companies say they use AI. Only 6% are seeing real financial impact from it. The McKinsey 2025 data tells a story most boardrooms are not ready for: the gap between "we adopted AI" and "AI actually moved the needle" is enormous.
+
+Which bar on this chart surprises you most?
+
+♻️ Repost if your network needs to see this data
+

@@ -1,0 +1,104 @@
+=====================================================================
+POST 1 OF 5 · FOUNDER PSYCHOLOGY CONTRARIAN (text-only)
+Format: Contrarian reframe | ~1000 chars | Debate question + CTA
+Topic: The "seniorisation" of entry-level work
+=====================================================================
+
+Everyone's optimising for experience. The ones pulling ahead optimised for adaptability.
+
+There is a comforting belief in the working world right now: "Put in your years, climb the ladder, and seniority will protect you."
+
+But the data tells a different story.
+
+AI-exposed junior roles are now 7x more likely to require skills that used to be reserved for senior positions. Leadership. Strategic judgment. Creative problem-solving. On day one.
+
+The ladder didn't disappear. It just lost its bottom rungs.
+
+What's actually happening is a quiet inversion. Companies aren't cutting entry-level jobs because junior talent isn't valuable. They're cutting them because the definition of "junior" now includes what "senior" meant three years ago.
+
+The professionals thriving in this environment aren't the ones with the longest resumes. They're the ones who stopped treating experience as a credential and started treating it as a speed advantage.
+
+Seniority used to be a wall that protected you. Now it's a window that shows how fast you can learn.
+
+Is experience becoming a competitive advantage or a comfort blanket?
+
+Drop your take below. ↓
+
+=====================================================================
+POST 2 OF 5 · LOADED POLL (text + poll)
+Format: 2-3 sentence setup + poll with 4 loaded options | ~300 chars setup
+Topic: AI splitting the workforce into two tracks
+=====================================================================
+
+PwC's 2026 AI Jobs Barometer just split the entire workforce into two tracks. "Professionalised" roles (where AI handles the grunt work so humans do higher-value thinking) are seeing 42% faster wage growth. "Democratised" roles (where AI lowers the skill bar for everyone) are flatlining.
+
+Which track is your current role on?
+
+🔹 Professionalised. AI makes my work harder but more valuable.
+🔹 Democratised. AI made my job easier but more replaceable.
+🔹 Honestly not sure yet.
+🔹 Neither. My job hasn't been touched by AI.
+
+=====================================================================
+POST 3 OF 5 · AI NEWS + IMPLICATIONS (text-only)
+Format: News hook + 2-3 implications + debate question | ~1200 chars
+Topic: OpenAI GPT-Live and what full-duplex voice AI means for work
+=====================================================================
+
+OpenAI just made a move that changes the math for every client-facing professional.
+
+GPT-Live launched on July 8. It's the first full-duplex voice AI. It listens while it speaks. It interrupts naturally. It delegates complex queries to GPT-5.5 in the background while keeping the conversation going without a pause.
+
+This isn't a better chatbot. This is a conversational layer that behaves the way a skilled human colleague does on a call.
+
+Three things this means for you:
+
+• Call centres, front-desk operations, and intake roles just moved from "at risk in 3 years" to "at risk now." Full-duplex means customers won't feel the robotic gap anymore.
+
+• Sales and consulting professionals who rely on "being good on calls" need a harder differentiator. When AI can mirror conversational cadence, warmth alone stops being a moat.
+
+• Developers building voice-first products just got their platform moment. The API is coming soon, and the first wave of apps built on real-time voice delegation will define a new category.
+
+The interesting tension: this is the first AI product where the primary interface is indistinguishable from a human interaction. Not text. Not images. The voice itself.
+
+Does conversational AI reaching human-level fluency make you more optimistic or more concerned about the next 12 months?
+
+Repost if your network needs to see this. ♻️
+
+=====================================================================
+POST 4 OF 5 · STORY CAROUSEL (caption only, no HTML)
+Format: Hook + one-sentence summary + engagement question + save/repost CTA
+Topic: How UK tech firms cut graduate roles by 46% in one year
+=====================================================================
+
+The entry-level job didn't vanish. It got "seniorised."
+
+UK tech companies slashed graduate hiring by 46% between 2023 and 2024, with a projected 53% further decline by 2026. But the roles that survived now demand leadership, strategic thinking, and cross-functional judgment from day one. This carousel breaks down the numbers behind the most underreported shift in the talent pipeline.
+
+Which industry do you think will feel this the hardest?
+
+Save this for your next team planning conversation. 🔖 Repost to help someone early in their career see what's coming. ♻️
+
+=====================================================================
+POST 5 OF 5 · DATA VISUAL + HOOK (caption only, no HTML)
+Format: One striking stat as hook + sharp interpretation + engagement question
+Topic: PwC 2026 AI Jobs Barometer wage premium data
+=====================================================================
+
+62%.
+
+That's the average wage premium for jobs that require AI skills in 2026, according to PwC's Global AI Jobs Barometer.
+
+Not coding skills. Not traditional "tech" skills. Specifically: prompt engineering, AI workflow integration, and machine learning literacy.
+
+Here's what makes this number uncomfortable. It's not a premium for building AI. It's a premium for knowing how to work alongside it. The gap between professionals who picked up these skills early and those still waiting for formal training programmes is now a 62-point pay differential.
+
+Meanwhile, 90% of enterprises report critical AI skill shortages. That's $5.5 trillion in unrealized global productivity sitting on the table.
+
+The talent isn't missing. The training infrastructure is.
+
+Companies are paying a 62% premium because the supply of AI-literate workers hasn't caught up with demand. And every quarter that gap stays open, the premium grows.
+
+Which AI skill do you think carries the highest wage premium in your industry right now?
+
+Save this chart for your next salary conversation. 🔖

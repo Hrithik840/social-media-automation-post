@@ -1,0 +1,37 @@
+{
+  "title_main": "The AI Time Savings Gap",
+  "title_span": "Generative AI Time Saved",
+  "subtitle": "How many hours professionals save per week by using generative AI tools.",
+  "badge": "\ud83d\udcca AI PRODUCTIVITY",
+  "date_label": "2026 McKinsey Report",
+  "takeaway_num": "10.5 Hrs",
+  "takeaway_text": "is the average time saved per week by AI power users who automate their workflows.",
+  "source": "Source: McKinsey GenAI Impact Study & @founderswing",
+  "bars": [
+    {
+      "label": "Workflow Automation (Power Users)",
+      "value": "100%",
+      "color": "#E63946"
+    },
+    {
+      "label": "Research and Analysis",
+      "value": "75%",
+      "color": "#D9785B"
+    },
+    {
+      "label": "Drafting Custom Briefs",
+      "value": "60%",
+      "color": "#E8A33D"
+    },
+    {
+      "label": "Email and Messaging Support",
+      "value": "40%",
+      "color": "#5E6AD2"
+    },
+    {
+      "label": "Passive Daily Queries",
+      "value": "20%",
+      "color": "#5A5A5A"
+    }
+  ]
+}
